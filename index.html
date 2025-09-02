@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ux.adxiii - Tere Pyar Mein Experience</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'SF Pro Display', -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0f0f23, #1d1b4b, #2a2758);
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Loading Screen - Preserved */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 1s ease-out;
+        }
+
+        .logo-animation {
+            text-align: center;
+        }
+
+        .logo-text {
+            font-size: 4rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            opacity: 0;
+            animation: fadeInScale 2s ease-out forwards;
+            background: linear-gradient(45deg, #ff6b6b, #ff4757, #ff3838);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #ff3838;
+            border-radius: 50%;
+            margin-left: 4px;
+            opacity: 0;
+            animation: pulseDot 1.5s ease-in-out 1s infinite;
+        }
+
+        @keyframes fadeInScale {
+            0% {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes pulseDot {
+            0%, 100% {
+                opacity: 0.5;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        /* Main Content - New Design */
+        .main-content {
+            opacity: 0;
+            transition: opacity 2s ease-in;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Left Side - YouTube Video */
+        .video-container {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .video-wrapper {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+            transform: perspective(1000px) rotateX(5deg);
+            transition: transform 0.3s ease;
+        }
+
+        .video-wrapper:hover {
+            transform: perspective(1000px) rotateX(0deg) scale(1.02);
+        }
+
+        .youtube-iframe {
+            border-radius: 20px;
+            width: 100%;
+            height: 315px;
+            border: none;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(255, 56, 56, 0.1), transparent);
+            pointer-events: none;
+        }
+
+        /* Right Side - Content Panel */
+        .content-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(25px);
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .song-info {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .song-title {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #ff6b6b, #ff4757);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .song-artist {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            color: #cbd5e1;
+        }
+
+        .lyrics-section {
+            margin: 2rem 0;
+            max-height: 200px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #ff4757 transparent;
+        }
+
+        .lyrics-section::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .lyrics-section::-webkit-scrollbar-thumb {
+            background: #ff4757;
+            border-radius: 2px;
+        }
+
+        .lyric-line {
+            padding: 0.8rem 0;
+            opacity: 0.6;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            line-height: 1.6;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .lyric-line:last-child {
+            border-bottom: none;
+        }
+
+        .lyric-line.active {
+            opacity: 1;
+            color: #ff6b6b;
+            transform: translateX(10px);
+            background: rgba(255, 107, 107, 0.1);
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .external-links {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .external-link {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .external-link:hover {
+            background: rgba(255, 107, 107, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .external-link::before {
+            content: '🔗';
+            font-size: 1rem;
+        }
+
+        /* Visual Effects */
+        .floating-elements {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-element {
+            position: absolute;
+            background: rgba(255, 107, 107, 0.1);
+            backdrop-filter: blur(2px);
+            border-radius: 50%;
+            animation: floatElement 8s ease-in-out infinite;
+        }
+
+        @keyframes floatElement {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.2;
+            }
+            50% {
+                transform: translateY(-30px) rotate(180deg);
+                opacity: 0.4;
+            }
+        }
+
+        .pulse-effect {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 107, 107, 0.1);
+            border-radius: 50%;
+            animation: pulse 2s ease-out infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0.5;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 0.2;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0.5;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .content-panel {
+                border-left: none;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            
+            .video-wrapper {
+                transform: perspective(1000px) rotateX(0deg);
+            }
+            
+            .song-title {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .logo-text {
+                font-size: 2.5rem;
+            }
+            
+            .content-panel {
+                padding: 2rem;
+            }
+            
+            .song-title {
+                font-size: 1.8rem;
+            }
+            
+            .youtube-iframe {
+                height: 250px;
+            }
+            
+            .external-links {
+                flex-direction: column;
+            }
+            
+            .external-link {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .youtube-iframe {
+                height: 200px;
+            }
+            
+            .song-title {
+                font-size: 1.5rem;
+            }
+            
+            .lyric-line {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen - Preserved -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="logo-animation">
+            <div class="logo-text">ux.adxiii<span class="logo-dot"></span></div>
+        </div>
+    </div>
+
+    <!-- Main Content - New Design -->
+    <div class="main-content" id="mainContent">
+        <!-- Visual Effects -->
+        <div class="floating-elements" id="floatingElements"></div>
+        <div class="pulse-effect"></div>
+        
+        <!-- Left Side - YouTube Video -->
+        <div class="video-container">
+            <div class="video-wrapper">
+                <iframe 
+                    class="youtube-iframe"
+                    src="https://www.youtube-nocookie.com/embed/kfKP4o-bXzM?si=DYBcKU8xldGw64D3&autoplay=1&mute=1"
+                    title="YouTube video player"
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen>
+                </iframe>
+                <div class="video-overlay"></div>
+            </div>
+        </div>
+        
+        <!-- Right Side - Content Panel -->
+        <div class="content-panel">
+            <div class="song-info">
+                <h1 class="song-title">तेरे प्यार में</h1>
+                <p class="song-artist">Kaavish</p>
+            </div>
+            
+            <div class="lyrics-section" id="lyricsContainer">
+                <div class="lyric-line" data-time="46">Simar - Tere pyaar mein
+dil haar ke
+maine kya paaya
+kya gawaaya</div>
+                <div class="lyric-line" data-time="72">Priya - Tere pyaar mein
+dil haar ke
+maine kya paaya
+kya gawaaya</div>
+                <div class="lyric-line" data-time="">Priya - Tujhko chaaha
+tujhko pooja
+maine tujhe dil mein basaaya</div>
+                <div class="lyric-line" data-time="">Simar - tere liye ae bewafa
+kaise jeeya haaye
+kya kya kiya</div>
+                <div class="lyric-line" data-time="">Simar - Tere pyaar mein
+dil haar ke
+Priya - maine kya paaya
+kya gawaaya</div>
+                <div class="lyric-line" data-time="">Simar - Teri yaadein
+woh saari baatein
+tu hi bata kaise bhulaaun</div>
+                <div class="lyric-line" data-time="">Priya - kisse kahoon ae bewafa
+dil kis tarah haaye
+toota mera</div>
+                <div class="lyric-line" data-time="">Tere pyaar meinnnnnnnnnn.....</div>
+                <div class="lyric-line" data-time="">dil haar ke..........</div>
+                <div class="lyric-line" data-time="">Maine kya paayaaaaa...... Kya gawaaya.......</div>
+            </div>
+            
+            <div class="controls">
+                <div class="external-links">
+                    <a href="https://youtu.be/kfKP4o-bXzM?si=-VR0PxL9FCFNHN50" class="external-link" target="_blank" rel="noopener noreferrer">
+                        Watch on YouTube
+                    </a>
+                    <a href="https://youtu.be/kfKP4o-bXzM?si=-VR0PxL9FCFNHN50" class="external-link" target="_blank" rel="noopener noreferrer">
+                        Open in App
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const loadingScreen = document.getElementById('loadingScreen');
+        const mainContent = document.getElementById('mainContent');
+        const lyricsContainer = document.getElementById('lyricsContainer');
+        const lyricLines = document.querySelectorAll('.lyric-line');
+        const floatingElements = document.getElementById('floatingElements');
+        const youtubeIframe = document.querySelector('.youtube-iframe');
+
+        // Lyrics data with timing
+        const lyricsWithTiming = [
+            { time: 0, text: "तेरे प्यार में मैं खो गया" },
+            { time: 5, text: "हर दम तेरा ही ख्याल आता है" },
+            { time: 10, text: "तेरी बातों में मैं डूब गया" },
+            { time: 15, text: "तेरी आँखों में दुनिया भूल गया" },
+            { time: 20, text: "हर पल तेरा इंतज़ार करता हूँ" },
+            { time: 25, text: "तेरे बिना ये दिल बेकरार करता हूँ" },
+            { time: 30, text: "तेरी यादों ने घेर लिया है" },
+            { time: 35, text: "तेरे प्यार में मैं मर गया" },
+            { time: 40, text: "हर लम्हा तेरा साथ चाहिए" },
+            { time: 45, text: "तेरी मोहब्बत की बात चाहिए" }
+        ];
+
+        // Create floating elements
+        function createFloatingElements() {
+            for (let i = 0; i < 20; i++) {
+                const element = document.createElement('div');
+                element.className = 'floating-element';
+                element.style.width = Math.random() * 30 + 10 + 'px';
+                element.style.height = element.style.width;
+                element.style.left = Math.random() * 100 + '%';
+                element.style.top = Math.random() * 100 + '%';
+                element.style.animationDelay = Math.random() * 8 + 's';
+                element.style.animationDuration = Math.random() * 12 + 6 + 's';
+                element.style.opacity = Math.random() * 0.3 + 0.1;
+                floatingElements.appendChild(element);
+            }
+        }
+
+        // Simulate lyrics synchronization (since we can't access YouTube player time directly)
+        function simulateLyricsSync() {
+            let currentTime = 0;
+            
+            setInterval(() => {
+                currentTime += 1;
+                
+                lyricLines.forEach(line => {
+                    line.classList.remove('active');
+                    const lineTime = parseFloat(line.getAttribute('data-time'));
+                    
+                    if (currentTime >= lineTime && currentTime < lineTime + 4) {
+                        line.classList.add('active');
+                        
+                        // Scroll to active lyric
+                        line.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'center'
+                        });
+                    }
+                });
+                
+                // Reset after song ends
+                if (currentTime > 50) {
+                    currentTime = 0;
+                }
+            }, 1000);
+        }
+
+        // Listen for YouTube player events
+        function setupYouTubeListener() {
+            // Since we can't directly access YouTube iframe from different origin,
+            // we'll simulate the experience
+            window.addEventListener('message', (event) => {
+                // This would handle messages from YouTube player if we had proper access
+                console.log('YouTube player message:', event);
+            });
+        }
+
+        // Initialize
+        function init() {
+            // Simulate loading
+            setTimeout(() => {
+                loadingScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                    mainContent.style.opacity = '1';
+                    
+                    // Start animations and effects
+                    createFloatingElements();
+                    simulateLyricsSync();
+                    setupYouTubeListener();
+                    
+                    // Auto-play the video (muted due to browser restrictions)
+                    setTimeout(() => {
+                        // The iframe has autoplay=1 and mute=1 parameters
+                        // This should start playback automatically
+                    }, 2000);
+                    
+                }, 1000);
+            }, 3000);
+
+            // Handle external link clicks
+            document.querySelectorAll('.external-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    window.open(link.href, '_blank', 'noopener,noreferrer');
+                });
+            });
+        }
+
+        // Start everything
+        window.addEventListener('DOMContentLoaded', init);
+
+        // Add event listeners for iframe load
+        youtubeIframe.addEventListener('load', () => {
+            console.log('YouTube iframe loaded successfully');
+        });
+
+        youtubeIframe.addEventListener('error', () => {
+            console.log('YouTube iframe failed to load');
+        });
+    </script>
+</body>
+</html>
